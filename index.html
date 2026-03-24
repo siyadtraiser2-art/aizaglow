@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIZAGLOW | Fine Silver Ornaments</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --teal: #1d8a93;
+            --navy: #00262f;
+            --gold: #d4af37;
+            --light-bg: #fdfbf7;
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Raleway', sans-serif; background-color: var(--light-bg); color: #333; }
+
+        /* --- Promo Timer Bar --- */
+        #promo-timer-bar {
+            background: var(--gold);
+            color: var(--navy);
+            padding: 10px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* --- Header & Logo --- */
+        header {
+            height: 45vh;
+            background: var(--navy);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+
+        .logo-container {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            overflow: hidden;
+            margin-bottom: 15px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        h1 { font-family: 'Cinzel', serif; font-size: 2.2rem; letter-spacing: 4px; margin-bottom: 5px; }
+        .subtitle { font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+
+        /* --- Search & Design Bar --- */
+        .search-area { margin-top: -25px; display: flex; justify-content: center; }
+        .search-box {
+            width: 400px;
+            background: white;
+            border-radius: 50px;
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .search-box input { border: none; outline: none; width: 100%; margin-left: 10px; font-size: 0.9rem; }
+
+        .design-bar-container { display: flex; justify-content: center; margin: 35px 0; }
+        .design-bar {
+            background: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .cat-btn {
+            padding: 8px 22px;
+            border-radius: 20px;
+            border: 1px solid #eee;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .cat-btn.active { background: var(--gold); color: white; border-color: var(--gold); }
+
+        /* --- Grid --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 50px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; }
+        .card {
+            background: white;
+            border-radius: 25px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            position: relative;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card img { width: 100%; height: 180px; object-fit: contain; margin-bottom: 15px; border-radius: 15px; }
+        .price { color: var(--teal); font-weight: 800; font-size: 1.2rem; margin: 10px 0; }
+        .add-btn {
+            width: 100%;
+            background: var(--navy);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        /* --- Admin Controls --- */
+        .admin-controls {
+            display: none;
+            margin-top: 10px;
+            gap: 5px;
+            justify-content: center;
+        }
+        .edit-btn { background: #f39c12; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+        .del-btn { background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+
+        /* --- Sidebar Cart --- */
+        #cart-sidebar {
+            position: fixed; top: 0; right: -400px; width: 380px; height: 100%;
+            background: white; z-index: 3000; transition: 0.4s; padding: 30px;
+            display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+        }
+        #cart-sidebar.open { right: 0; }
+        .whatsapp-btn { background: #25D366; color: white; border: none; padding: 18px; border-radius: 50px; font-weight: 700; width: 100%; cursor: pointer; margin-top: 20px; }
+
+        /* --- Admin Panel --- */
+        #admin-panel { background: #eee; padding: 40px 20px; margin-top: 50px; display: none; }
+        .admin-form { max-width: 500px; margin: 0 auto; background: white; padding: 25px; border-radius: 15px; border: 2px solid var(--navy); }
+        .admin-form input, .admin-form select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        
+        #cart-trigger { position: fixed; bottom: 30px; right: 30px; background: var(--teal); color: white; padding: 15px 30px; border-radius: 50px; cursor: pointer; font-weight: 700; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+    <div id="promo-timer-bar">SPECIAL OFFER ENDS IN: <span id="timer">05:00</span></div>
+
+    <header>
+        <div class="logo-container">
+            <img src="AIZA.png" alt="AIZAGLOW Logo">
+        </div>
+        <h1>AIZAGLOW</h1>
+        <p class="subtitle">Fine Silver Ornaments</p>
+    </header>
+
+    <div class="search-area">
+        <div class="search-box">
+            🔍 <input type="text" id="searchInput" placeholder="Search ornaments..." onkeyup="filterItems()">
+        </div>
+    </div>
+
+    <div class="design-bar-container">
+        <div class="design-bar">
+            <span style="font-weight:700">💍 Designs:</span>
+            <button class="cat-btn active" onclick="filterCategory('All', this)">All</button>
+            <button class="cat-btn" onclick="filterCategory('Necklace', this)">Necklaces</button>
+            <button class="cat-btn" onclick="filterCategory('Earring', this)">Earrings</button>
+            <button class="cat-btn" onclick="filterCategory('Bracelet', this)">Bracelets</button>
+            <button class="cat-btn" onclick="filterCategory('Ring', this)">Rings</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="grid" id="productGrid">
+            <div class="card" data-category="Necklace">
+                <img src="https://cdn-icons-png.flaticon.com/512/1041/1041842.png">
+                <h3 class="prod-title">Radiant Silver Necklace</h3>
+                <p class="prod-desc" style="font-size:0.8rem; color:#777">925 Sterling silver floral chain.</p>
+                <div class="price"><span class="val">289</span> SAR</div>
+                <button class="add-btn" onclick="addToCart('Radiant Silver Necklace', 289)">Add to Cart</button>
+                <div class="admin-controls">
+                    <button class="edit-btn" onclick="editProduct(this)">Edit</button>
+                    <button class="del-btn" onclick="deleteProduct(this)">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cart-sidebar">
+        <div style="display:flex; justify-content:space-between; margin-bottom:30px;"><h2>Your Cart</h2><span onclick="toggleCart()" style="cursor:pointer; font-size:1.5rem;">✕</span></div>
+        <div id="cart-list" style="flex-grow:1; overflow-y:auto;"></div>
+        <div style="background:#f9f9f9; padding:15px; border-radius:15px; margin-bottom:15px;">
+            <input type="text" id="promoInput" placeholder="Promo Code" style="width:70%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+            <button onclick="applyPromo()" style="width:25%; padding:10px; background:var(--navy); color:white; border:none; border-radius:5px; cursor:pointer;">Apply</button>
+        </div>
+        <div style="border-top:2px solid #eee; padding-top:15px;">
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.3rem; color:var(--navy);">
+                <span>Total:</span><span id="grand-total">0.00 SAR</span>
+            </div>
+            <button class="whatsapp-btn" onclick="sendOrder()">Place Order via WhatsApp</button>
+        </div>
+    </div>
+
+    <div id="cart-trigger" onclick="toggleCart()">🛒 Cart (<span id="cart-count">0</span>)</div>
+
+    <div style="text-align:center; padding:20px; color:#ccc; cursor:pointer;" onclick="unlockAdmin()">Admin Login</div>
+    
+    <div id="admin-panel">
+        <div class="admin-form">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 id="form-title">Admin Console</h3>
+                <button onclick="logoutAdmin()" style="background:#444; color:white; border:none; padding:5px 15px; border-radius:5px; cursor:pointer; font-size:0.8rem;">Logout & Exit</button>
+            </div>
+            <input type="text" id="pName" placeholder="Product Name">
+            <input type="number" id="pPrice" placeholder="Price (SAR)">
+            <input type="text" id="pImg" placeholder="Image Filename (e.g. necklace.jpg)">
+            <select id="pCat">
+                <option value="Necklace">Necklace</option>
+                <option value="Earring">Earring</option>
+                <option value="Bracelet">Bracelet</option>
+                <option value="Ring">Ring</option>
+            </select>
+            <button id="save-btn" onclick="saveProduct()" style="width:100%; padding:10px; background:var(--teal); color:white; border:none; border-radius:5px;">Add to Store</button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let clickCount = 0;
+        let discountActive = false;
+        let isAdmin = false;
+
+        function toggleCart() { document.getElementById('cart-sidebar').classList.toggle('open'); }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            updateUI();
+        }
+
+        function updateUI() {
+            const list = document.getElementById('cart-list');
+            const totalEl = document.getElementById('grand-total');
+            const countEl = document.getElementById('cart-count');
+            let subtotal = 0; let html = "";
+            cart.forEach((item, index) => {
+                subtotal += item.price;
+                html += `<div style="display:flex; justify-content:space-between; margin-bottom:15px; align-items:center;">
+                            <div><b>${item.name}</b><br><small>${item.price} SAR</small></div>
+                            <span onclick="removeItem(${index})" style="color:red; cursor:pointer; font-size:0.8rem;">Remove</span>
+                         </div>`;
+            });
+            let finalTotal = discountActive ? subtotal * 0.90 : subtotal;
+            list.innerHTML = html || "<p style='color:#999; text-align:center;'>Your cart is empty</p>";
+            totalEl.innerText = finalTotal.toFixed(2) + " SAR";
+            countEl.innerText = cart.length;
+        }
+
+        function removeItem(index) { cart.splice(index, 1); updateUI(); }
+
+        function applyPromo() {
+            const code = document.getElementById('promoInput').value.toUpperCase();
+            if(code === "SAVE10") {
+                discountActive = true;
+                startTimer(5);
+                document.getElementById('promo-timer-bar').style.display = 'block';
+                updateUI();
+            }
+        }
+
+        function startTimer(duration) {
+            let time = duration * 60;
+            const display = document.getElementById('timer');
+            const countdown = setInterval(() => {
+                let mins = Math.floor(time / 60);
+                let secs = time % 60;
+                display.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                if (--time < 0) { clearInterval(countdown); discountActive = false; updateUI(); }
+            }, 1000);
+        }
+
+        function unlockAdmin() {
+            clickCount++;
+            if(clickCount >= 5) {
+                if(prompt("Enter Admin Password:") === "1234") {
+                    isAdmin = true;
+                    document.getElementById('admin-panel').style.display = 'block';
+                    document.querySelectorAll('.admin-controls').forEach(el => el.style.display = 'flex');
+                    window.scrollTo(0, document.body.scrollHeight);
+                    clickCount = 0; // Reset for next time
+                }
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            document.getElementById('admin-panel').style.display = 'none';
+            document.querySelectorAll('.admin-controls').forEach(el => el.style.display = 'none');
+            alert("Admin logged out successfully.");
+            window.scrollTo(0, 0);
+        }
+
+        function saveProduct() {
+            const n = document.getElementById('pName').value;
+            const p = parseFloat(document.getElementById('pPrice').value);
+            const i = document.getElementById('pImg').value || "https://via.placeholder.com/150";
+            const c = document.getElementById('pCat').value;
+            
+            if(!n || !p) return alert("Fill Name and Price");
+
+            const grid = document.getElementById('productGrid');
+            const div = document.createElement('div');
+            div.className = 'card'; div.setAttribute('data-category', c);
+            div.innerHTML = `
+                <img src="${i}">
+                <h3 class="prod-title">${n}</h3>
+                <div class="price"><span class="val">${p}</span> SAR</div>
+                <button class="add-btn" onclick="addToCart('${n}',${p})">Add to Cart</button>
+                <div class="admin-controls" style="display:flex;">
+                    <button class="edit-btn" onclick="editProduct(this)">Edit</button>
+                    <button class="del-btn" onclick="deleteProduct(this)">Delete</button>
+                </div>`;
+            
+            grid.appendChild(div);
+            document.getElementById('pName').value = ""; document.getElementById('pPrice').value = ""; document.getElementById('pImg').value = "";
+        }
+
+        function deleteProduct(btn) {
+            if(confirm("Delete this item?")) btn.closest('.card').remove();
+        }
+
+        function editProduct(btn) {
+            const card = btn.closest('.card');
+            const name = card.querySelector('.prod-title').innerText;
+            const price = card.querySelector('.val').innerText;
+            const img = card.querySelector('img').src;
+
+            document.getElementById('pName').value = name;
+            document.getElementById('pPrice').value = price;
+            document.getElementById('pImg').value = img;
+            
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.innerText = "Update Product";
+            saveBtn.onclick = function() {
+                card.querySelector('.prod-title').innerText = document.getElementById('pName').value;
+                card.querySelector('.val').innerText = document.getElementById('pPrice').value;
+                card.querySelector('img').src = document.getElementById('pImg').value;
+                saveBtn.innerText = "Add to Store";
+                saveBtn.onclick = saveProduct;
+                alert("Updated!");
+            };
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        function filterCategory(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.card').forEach(c => {
+                c.style.display = (cat === 'All' || c.getAttribute('data-category') === cat) ? 'block' : 'none';
+            });
+        }
+
+        function filterItems() {
+            let s = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('.card').forEach(c => {
+                c.style.display = c.innerText.toLowerCase().includes(s) ? 'block' : 'none';
+            });
+        }
+
+        function sendOrder() {
+            let msg = "New AIZAGLOW Order:%0a";
+            cart.forEach(i => msg += `- ${i.name} (${i.price} SAR)%0a`);
+            msg += `%0a*Final Total: ${document.getElementById('grand-total').innerText}*`;
+            window.open(`https://wa.me/919846500155?text=${msg}`);
+        }
+    </script>
+</body>
+</html>
